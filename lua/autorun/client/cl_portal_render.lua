@@ -10,8 +10,6 @@ local draw_viewer = CreateClientConVar("seamless_portals_drawviewer", "1", false
 local renderview_table = {
 	x = 0,
 	y = 0,
-	w = ScrW(),
-	h = ScrH(),
 	origin = Vector(),
 	angles = Angle(),
 	drawviewmodel = false,
@@ -131,17 +129,20 @@ local function render_scene()
 	SeamlessPortals.Rendering = SeamlessPortals.Rendering or true
 
 	-- DOORS support, their detour breaks my cam context..
-	local render_view = render.RealRenderView or render.RenderView
+	local render_RenderView = render.RealRenderView or render.RenderView
 
 	-- just disable halos. they're broken and eat performance
 	local halo = halo or {} -- for other gamemodes
 	local halo_Render = halo.Render
 	halo.Render = function() end
 
+	renderview_table.w = ScrW()
+	renderview_table.h = ScrH()
+
 	local clip = render.EnableClipping(true)
 	render.PushCustomClipPlane(clip_up, clip_up:Dot(clip_pos))
 	push_cam(1)
-	render_view(renderview_table)
+	render_RenderView(renderview_table)
 	pop_cams()
 	render.PopCustomClipPlane()
 	render.EnableClipping(clip)

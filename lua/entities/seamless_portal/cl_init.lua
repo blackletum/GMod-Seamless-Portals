@@ -98,7 +98,7 @@ function ENT:DrawStenciled(texture, flip, nudge_z)
 		if flip then
 			render.DrawTextureToScreenRect(texture, view_setup.width - view_setup.x, view_setup.y, view_setup.x - view_setup.width, view_setup.height)
 		else
-			render.DrawTextureToScreenRect(texture, view_setup.x, view_setup.y, view_setup.width, view_setup.height)
+			render.DrawTextureToScreen(texture)
 		end
 
 		render.SetStencilEnable(false)
