@@ -185,26 +185,18 @@ hook.Add("RenderScene", "seamless_portals_draw", function(eye_pos, eye_ang, fov)
 
 			-- figure out where virtual camera VVIS should be set up. This is clamped within portal bounds
 			local exit_portal_size = exit_portal:GetSize() exit_portal_size:Mul(1 / 2)
-			local exit_portal_pos = exit_portal:GetPos()
-			local exit_portal_forward = exit_portal:GetForward()
-			local exit_portal_right = exit_portal:GetRight()
-			local new_pos_delta = new_pos - exit_portal_pos
-			local exit_portal_forward_length = math.Clamp(
-				new_pos_delta:Dot(exit_portal_forward),
-				-(exit_portal_size[1]),
-				exit_portal_size[1]
-			)
-			local exit_portal_right_length = math.Clamp(
-				new_pos_delta:Dot(exit_portal_right),
-				-(exit_portal_size[2]),
-				exit_portal_size[2]
-			)
-			clip_pos:Set(exit_portal_pos)
-			exit_portal_forward:Mul(exit_portal_forward_length)
-			exit_portal_right:Mul(exit_portal_right_length)
-			clip_pos:Add(exit_portal_forward)
-			clip_pos:Add(exit_portal_right)
-			clip_pos:Sub(clip_up)
+			exit_portal_size[3] = 1
+			local exit_portal_transform = exit_portal:GetWorldTransformMatrix()
+			exit_portal_transform:SetScale(exit_portal_size)
+			exit_portal_transform:Invert()
+			clip_pos:Set(new_pos)
+			clip_pos:Mul(exit_portal_transform)
+			clip_pos[1] = math.Clamp(clip_pos[1], -1, 1)
+			clip_pos[2] = math.Clamp(clip_pos[2], -1, 1)
+			clip_pos[3] = -1
+			exit_portal_transform:Invert() -- faster than another matrix creation
+			clip_pos:Mul(exit_portal_transform)
+
 			clip_offset:Set(clip_pos)
 			clip_offset:Sub(new_pos)
 			--debugoverlay.Sphere(clip_pos, 10, 0.05)
